@@ -1,6 +1,7 @@
 // Админ: все пользователи, их данные и документы (паспорт + селфи)
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { usePageTitle, useSession } from "../../components/AppShell";
 import { useFeedback } from "../../components/feedback";
@@ -36,14 +37,17 @@ function DocImage({ userId, kind, has, icon, title }) {
       <div className="doc-label"><Icon name={icon} size="sm" />{title}</div>
       {!has || failed ? <div className="none">Не загружено</div>
         : !url ? <div className="skeleton" style={{ height: 180 }} />
-          : <motion.img src={url} alt="" layoutId={`doc-${kind}`} onClick={() => setZoom(true)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ cursor: "zoom-in" }} />}
-      <AnimatePresence>
-        {zoom && (
-          <motion.div className="lightbox" onClick={() => setZoom(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <motion.img src={url} alt="" layoutId={`doc-${kind}`} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+          : <motion.img src={url} alt="" onClick={() => setZoom(true)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ cursor: "zoom-in" }} />}
+      {createPortal(
+        <AnimatePresence>
+          {zoom && (
+            <motion.div className="lightbox" onClick={() => setZoom(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <motion.img src={url} alt="" initial={{ scale: 0.9 }} animate={{ scale: 1 }} />
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </div>
   );
 }

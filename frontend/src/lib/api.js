@@ -4,7 +4,10 @@ const USER_KEY = "dastyor_user";
 
 export const auth = {
   token: () => localStorage.getItem(TOKEN_KEY),
-  user: () => JSON.parse(localStorage.getItem(USER_KEY) || "null"),
+  user: () => {
+    try { return JSON.parse(localStorage.getItem(USER_KEY) || "null"); }
+    catch { localStorage.removeItem(USER_KEY); return null; }
+  },
   save(token, user) {
     if (token) localStorage.setItem(TOKEN_KEY, token);
     if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));

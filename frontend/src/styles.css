@@ -542,7 +542,7 @@ tr.clickable:hover td { background: #f7faf8; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-bottom: 30px; }
 .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px; box-shadow: var(--sh-1); display: flex; gap: 14px; align-items: center; text-decoration: none; color: inherit; }
 .kpi b { display: block; font-size: 1.7rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
-.kpi span { color: var(--muted); font-weight: 600; font-size: .86rem; }
+.kpi > div > span { color: var(--muted); font-weight: 600; font-size: .86rem; }
 a.kpi:hover { border-color: var(--brand-100); box-shadow: var(--sh-2); }
 .section-title { font-size: .82rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(680px, 100%); background: var(--surface); z-index: 60; box-shadow: var(--sh-3); overflow-y: auto; animation: slideL .2s; }
@@ -679,3 +679,171 @@ a.kpi:hover { border-color: var(--brand-100); box-shadow: var(--sh-2); }
 .progress-top { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--brand), var(--accent)); transform-origin: 0 50%; z-index: 300; }
 @media (prefers-reduced-motion: reduce) { .skeleton::after, .ripple, .typing-dots span { animation: none; } }
 .task:hover, .helper-card:hover { box-shadow: var(--sh-2); border-color: var(--brand-100); }
+
+/* =========================================================
+   Телефоны: iPhone / Android (Safari, Chrome)
+   ========================================================= */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+.page { will-change: auto; }
+button, a, label, .choice, .chat-item { touch-action: manipulation; }
+
+/* Эффекты наведения — только там, где есть мышь (на телефоне они «залипают» после касания) */
+@media (hover: none) {
+  .cat-card:hover, .step:hover, .role-card:hover { transform: none; box-shadow: var(--sh-1); }
+  .cat-card:hover .tile, .role-link:hover .tile, .step:hover .tile, .choice:hover .tile { transform: none; }
+  .role-link:hover .go { transform: none; }
+}
+
+/* Вырезы экрана (чёлка, полоска «домой») в режиме приложения на экране «Домой» */
+.site-header, .app-top { padding-top: env(safe-area-inset-top); }
+.toasts { top: calc(12px + env(safe-area-inset-top)); }
+
+/* Сетки не должны распирать экран длинным содержимым */
+.split > *, .hero .container > *, .footer-grid > *, .form-row > *, .task > div, .kpis > *, .helper-grid > * { min-width: 0; }
+.site-footer .logo { display: inline-flex; padding: 0; }
+.stat b span { font: inherit; color: inherit; }
+
+@media (max-width: 900px) {
+  .app-content { padding: 16px 14px calc(96px + env(safe-area-inset-bottom)); }
+  .bottom-nav { padding: 4px 2px calc(4px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 24px rgba(13, 27, 23, .06); }
+  .bottom-nav a { padding: 7px 0 5px; gap: 2px; min-width: 0; }
+  .bottom-nav a .lbl { font-size: .66rem; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+  .bottom-nav .nav-dot { top: -4px; }
+
+  /* Чат занимает ровно экран между шапкой и нижним меню; поле ввода всегда видно */
+  .chat-layout { height: calc(100vh - 64px - 16px - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+                 height: calc(100dvh - 64px - 16px - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+                 min-height: 340px; border-radius: 20px; }
+  .chat-msgs { padding: 14px 12px; overscroll-behavior: contain; }
+  .chat-head { padding: 10px 12px; gap: 10px; }
+  .chat-head .who { min-width: 0; }
+  .chat-head .who b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-head .btn .lbl { display: none; }
+  .chat-input { padding: 8px; gap: 8px; }
+  .chat-input textarea { min-height: 46px; padding: 11px 14px; }
+  .chat-input .btn { min-height: 46px; width: 46px; }
+  .msg { max-width: 82%; }
+}
+
+@media (max-width: 560px) {
+  h1 { font-size: 2.05rem; }
+  h2 { font-size: 1.55rem; }
+  .container { width: calc(100% - 32px); }
+  .section { padding: 64px 0; }
+
+  /* Шапка сайта */
+  .site-header .container { gap: 10px; }
+  .header-actions { gap: 8px; }
+  .header-actions .btn-sm { padding-inline: 14px; }
+
+  /* Главная: телефон-макет поменьше, кнопки во всю ширину */
+  .hero { padding: 28px 0 44px; }
+  .hero .lead { font-size: 1.05rem; margin-bottom: 22px; }
+  .device { width: 250px; }
+  .screen { height: 500px; }
+  .hero-note { gap: 10px 18px; }
+  .cta-band { padding: 36px 22px; border-radius: 26px; }
+  .cta-band .actions .btn { flex: 1 1 100%; }
+  .verify-visual { padding: 18px; }
+  .verify-visual .docs { gap: 10px; }
+  .doc-mock { font-size: .75rem; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px 16px; }
+  .footer-grid > :first-child { grid-column: 1 / -1; }
+  .footer-bottom { flex-direction: column; gap: 6px; }
+  .stat { padding: 22px 16px; }
+  .stat b { font-size: 1.8rem; }
+
+  /* Кабинет */
+  .welcome h2 { font-size: 1.4rem; }
+  .welcome p { font-size: .98rem; }
+  .big-action { padding: 18px; gap: 14px; border-radius: 22px; }
+  .big-action b { font-size: 1.15rem; }
+  .big-action .plus { width: 52px; height: 52px; flex: none; }
+  .segmented { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .segmented button { justify-content: center; padding-inline: 8px; }
+  .toggle-line { margin: 10px 0 0; }
+
+  /* Карточка просьбы: маленькая иконка в углу, текст во всю ширину */
+  .task { grid-template-columns: 1fr; padding: 18px 16px; gap: 0; position: relative; }
+  .task > .tile { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 14px; }
+  .task > .tile .i { width: 22px; height: 22px; }
+  .task-head { padding-right: 54px; gap: 8px; }
+  .task h3 { font-size: 1.08rem; width: 100%; }
+  .task .meta { gap: 6px 14px; }
+  .task-foot { gap: 12px; }
+  .task .actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .task .actions .btn { flex: 1 1 auto; min-width: 0; padding-inline: 14px; white-space: normal; }
+  .task .actions .btn-ghost { order: 9; }
+  .private-box, .escrow { font-size: .92rem; }
+
+  /* Окна выезжают снизу, как на iPhone */
+  .modal-bg { place-items: end center; padding: 0; }
+  .modal { width: 100%; border-radius: 26px 26px 0 0; padding: 26px 18px calc(22px + env(safe-area-inset-bottom));
+           max-height: 92vh; max-height: 92dvh; overscroll-behavior: contain; }
+  .modal::before { content: ""; display: block; width: 42px; height: 5px; border-radius: 3px; background: #d9ddd6; margin: -12px auto 14px; }
+  .modal .close { top: 12px; right: 10px; }
+  .modal h2 { font-size: 1.4rem; padding-right: 34px; }
+  .pay-options { gap: 10px; }
+  .pay-options .choice { padding: 16px 8px; }
+  .star-pick button { width: 52px; height: 52px; }
+  .confirm-actions { flex-direction: column-reverse; }
+  .drawer-head { padding: 14px 16px; padding-top: calc(14px + env(safe-area-inset-top)); }
+  .drawer-body { padding: 18px 16px calc(32px + env(safe-area-inset-bottom)); }
+
+  /* Списки, карточки, формы */
+  .card { padding: 18px 16px; }
+  .helper-card { padding: 18px 16px; }
+  .helper-card .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .helper-card .btns .btn { width: 100%; padding-inline: 8px; }
+  .hm-actions > * { flex: 1 1 100% !important; width: 100%; min-width: 0 !important; }
+  .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { padding: 14px; gap: 10px; flex-direction: column; align-items: flex-start; min-width: 0; }
+  .kpi > .tile { width: 40px; height: 40px; border-radius: 12px; }
+  .kpi > .tile .i { width: 20px; height: 20px; }
+  .kpi > div { min-width: 0; max-width: 100%; }
+  .kpi b { font-size: 1.35rem; }
+  .kpi > div > span { overflow-wrap: anywhere; }
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .toolbar > * { max-width: none !important; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips > * { flex: none; }
+  .wallet-hero { padding: 22px 18px; }
+  .table-wrap { margin-inline: -2px; -webkit-overflow-scrolling: touch; }
+  .auth-main { padding: 14px 16px calc(24px + env(safe-area-inset-bottom)); }
+  .auth-box h1 { font-size: 1.8rem; }
+  .choice { padding: 14px; }
+  .sos { flex-wrap: wrap; }
+}
+
+/* ===== Тестовые аккаунты на странице «Вход» ===== */
+.demo-box { width: min(520px, 100%); margin: 8px auto 40px; background: #fff; border: 1px solid var(--line-2); border-radius: 22px; padding: 20px; box-shadow: 0 10px 30px rgba(20,40,30,.05); }
+.demo-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 6px; }
+.demo-head > .i { flex: none; width: 40px; height: 40px; padding: 9px; border-radius: 12px; background: var(--brand-50, #e8f5ef); color: var(--brand-700); }
+.demo-head b { display: block; font-size: 1.08rem; }
+.demo-head span { color: var(--muted); font-size: .92rem; }
+.demo-head code { background: #f1f3ef; border-radius: 6px; padding: 1px 7px; font-weight: 700; color: var(--ink, #12201a); }
+.demo-title { margin: 16px 0 8px; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.demo-group { display: grid; gap: 8px; }
+.demo-acc { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fafbf8; border: 1px solid var(--line-2); border-radius: 16px; padding: 10px 12px; cursor: pointer; font: inherit; color: inherit; transition: border-color .2s, background .2s; min-width: 0; }
+.demo-acc:hover:not(:disabled) { border-color: var(--brand-600, #12805f); background: #fff; }
+.demo-acc:disabled { opacity: .6; cursor: default; }
+.demo-acc .avatar { flex: none; }
+.demo-acc .txt { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.demo-acc .txt b { font-size: .98rem; display: flex; align-items: center; gap: 6px; }
+.demo-acc small { color: var(--muted); font-size: .84rem; }
+.demo-acc .hint { font-size: .86rem; color: var(--brand-700); }
+.demo-acc > .i { flex: none; color: var(--muted); width: 20px; height: 20px; }
+.demo-acc .spinner { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid var(--brand-600, #12805f); border-right-color: transparent; animation: spin .7s linear infinite; }
+
+/* Зелёная панель входа не уезжает при прокрутке */
+@media (min-width: 901px) {
+  .auth-aside { position: sticky; top: 0; height: 100vh; height: 100dvh; }
+}
+/* Страница никогда не скроллится вбок */
+html, body { overflow-x: hidden; max-width: 100%; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+@media (max-width: 560px) {
+  .demo-box { padding: 16px 14px; border-radius: 20px; margin-bottom: 28px; }
+}

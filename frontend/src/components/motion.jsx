@@ -1,6 +1,6 @@
 // Готовые анимации, чтобы не писать их в каждом компоненте
-import { animate, motion, useInView, useMotionValue, useTransform } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { animate, motion, useInView } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 
 export const spring = { type: "spring", stiffness: 420, damping: 30 };
 export const softSpring = { type: "spring", stiffness: 260, damping: 26 };
@@ -58,15 +58,15 @@ export function Reveal({ children, className, delay = 0, y = 24, as = "div", ...
 
 /** Число, которое «набегает» от 0 до значения, когда видно на экране */
 export function CountUp({ value, duration = 1.4 }) {
+  // Один и тот же <span> всё время: наблюдатель видимости следит именно за ним
   const ref = useRef(null);
   const inView = useInView(ref, { once: true });
-  const mv = useMotionValue(0);
-  const rounded = useTransform(mv, (v) => Math.round(v).toLocaleString("ru-RU"));
+  const valid = value != null && !isNaN(+value);
+  const [shown, setShown] = useState(0);
   useEffect(() => {
-    if (!inView || value == null || isNaN(+value)) return;
-    const controls = animate(mv, +value, { duration, ease: [0.2, 0.8, 0.2, 1] });
+    if (!inView || !valid) return;
+    const controls = animate(0, +value, { duration, ease: [0.2, 0.8, 0.2, 1], onUpdate: (v) => setShown(v) });
     return controls.stop;
   }, [inView, value]);
-  if (value == null || isNaN(+value)) return <span ref={ref}>{value ?? "—"}</span>;
-  return <motion.span ref={ref}>{rounded}</motion.span>;
+  return <span ref={ref}>{valid ? Math.round(shown).toLocaleString("ru-RU") : "—"}</span>;
 }

@@ -1,6 +1,7 @@
 // Базовые элементы интерфейса
 import { AnimatePresence, motion } from "framer-motion";
 import { forwardRef, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { LEVEL_ICONS, TASK_STATUSES } from "../lib/constants";
 import { initials } from "../lib/format";
@@ -211,25 +212,44 @@ export function Modal({ open, onClose, children, width }) {
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, [open, onClose]);
-  return (
+  useLockScroll(open);
+  // Портал: окно рисуется в <body>, поверх меню и анимированных страниц
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div className="modal-bg" style={{ animation: "none" }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
           <motion.div className="modal" style={{ animation: "none", width: width ? `min(${width}px, 100%)` : undefined }}
-            initial={{ opacity: 0, y: 30, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 380, damping: 32 }}>
+            {...(isPhone()
+              ? { initial: { y: "100%" }, animate: { y: 0 }, exit: { y: "100%" }, transition: { type: "spring", stiffness: 420, damping: 40 } }
+              : { initial: { opacity: 0, y: 30, scale: 0.96 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 20, scale: 0.97 },
+                  transition: { type: "spring", stiffness: 380, damping: 32 } })}>
             <Button variant="ghost" icon="x" className="close" onClick={onClose} aria-label="Закрыть" />
             {children}
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 
+/** Узкий экран телефона: окна выезжают снизу */
+const isPhone = () => typeof window !== "undefined" && window.matchMedia("(max-width: 560px)").matches;
+
+/** Пока открыто окно, страница под ним не прокручивается (важно на iPhone) */
+function useLockScroll(locked) {
+  useEffect(() => {
+    if (!locked) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [locked]);
+}
+
 export function Drawer({ open, onClose, children }) {
-  return (
+  useLockScroll(open);
+  return createPortal(
     <AnimatePresence>
       {open && (
         <>
@@ -240,7 +260,8 @@ export function Drawer({ open, onClose, children }) {
           </motion.aside>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 

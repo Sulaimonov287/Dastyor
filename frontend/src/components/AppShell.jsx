@@ -91,7 +91,7 @@ export default function AppShell({ area }) {
   const NAV = area === "admin"
     ? [
         { to: "/admin", icon: "chart", label: "Обзор", end: true },
-        { to: "/admin/users", icon: "users", label: "Пользователи" },
+        { to: "/admin/users", icon: "users", label: "Пользователи", short: "Люди" },
         { to: "/admin/tasks", icon: "list", label: "Просьбы" },
         { to: "/admin/complaints", icon: "alert", label: "Жалобы" },
         { to: "/admin/payments", icon: "card", label: "Платежи" },
@@ -102,7 +102,7 @@ export default function AppShell({ area }) {
         { to: "/app/helpers", icon: "star", label: "Помощники", roles: ["needy", "relative"] },
         { to: "/app/relatives", icon: "users", label: "Близкие", roles: ["relative"] },
         { to: "/app/wallet", icon: "cash", label: "Кошелёк", roles: ["helper"] },
-        { to: "/app/chats", icon: "chat", label: "Сообщения", badge: "chats" },
+        { to: "/app/chats", icon: "chat", label: "Сообщения", short: "Чаты", badge: "chats" },
         { to: "/app/notifications", icon: "bell", label: "Уведомления", badge: "notes" },
         { to: "/app/profile", icon: "user", label: "Профиль" },
       ].filter((n) => !n.roles || n.roles.includes(me.role));
@@ -170,7 +170,7 @@ export default function AppShell({ area }) {
             <motion.span animate={{ y: isActive(n) ? -2 : 0, scale: isActive(n) ? 1.1 : 1 }} transition={spring} style={{ display: "grid" }}>
               <Icon name={n.icon} />
             </motion.span>
-            <span>{n.label}</span>
+            <span className="lbl">{n.short || n.label}</span>
             {n.badge && <Badge count={unread[n.badge]} />}
           </NavLink>
         ))}

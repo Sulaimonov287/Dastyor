@@ -338,7 +338,7 @@ export function HelperModal({ helperId, onClose }) {
               })}
             </Item>
           )}
-          <Item style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+          <Item className="hm-actions" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
             <Button icon="chat" onClick={() => { onClose(); openChat(h.id); }}>Написать</Button>
             {mine.length > 0 && (
               <>
