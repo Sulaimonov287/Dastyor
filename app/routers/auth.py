@@ -3,7 +3,9 @@ from datetime import date
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
 
+from ..config import settings
 from ..db import get_cursor
+from ..demo import DEMO_ACCOUNTS, DEMO_PASSWORD
 from ..deps import USER_SELF_FIELDS, get_current_user
 from ..security import create_token, hash_password, normalize_phone, verify_password
 from ..storage import delete_file, save_image
@@ -73,6 +75,21 @@ def register(
             delete_file(p)
         raise
     return {"token": create_token(user["id"], user["role"]), "user": user}
+
+
+@router.get("/demo-accounts")
+def demo_accounts():
+    """Тестовые аккаунты для входа одним нажатием (если включены демо-данные)."""
+    if not settings.DEMO_LOGIN:
+        return {"enabled": False, "accounts": []}
+    hints = {normalize_phone(p): h for p, h in DEMO_ACCOUNTS}
+    with get_cursor() as cur:
+        cur.execute(
+            "SELECT phone, role, full_name, city, is_verified FROM users "
+            "WHERE phone = ANY(%s) AND NOT is_blocked", (list(hints),))
+        rows = {r["phone"]: r for r in cur.fetchall()}
+    accounts = [{**rows[p], "hint": hints[p]} for p in hints if p in rows]
+    return {"enabled": bool(accounts), "password": DEMO_PASSWORD, "accounts": accounts}
 
 
 @router.post("/login")
