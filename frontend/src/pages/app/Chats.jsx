@@ -1,11 +1,12 @@
 // Сообщения: список чатов + переписка в реальном времени
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate, useParams } from "react-router-dom";
 import { usePageTitle, useSession } from "../../components/AppShell";
 import { useFeedback } from "../../components/feedback";
 import Icon from "../../components/Icon";
-import { Alert, Avatar, Badge, Button, Empty, Verified } from "../../components/ui";
+import { Alert, Avatar, Badge, Button, Empty, useLockScroll, useMedia, Verified } from "../../components/ui";
 import { api } from "../../lib/api";
 import { fmtTime } from "../../lib/format";
 import * as RT from "../../lib/realtime";
@@ -27,6 +28,11 @@ export default function Chats() {
   const typingTimer = useRef(null);
 
   const current = chats?.find((c) => c.id === openId) || null;
+  // На телефоне открытый чат — на весь экран, как в мессенджере
+  const phone = useMedia("(max-width: 900px)");
+  const full = phone && !!openId;
+  useLockScroll(full);
+  useVisibleViewport(full);
 
   const loadChats = () => api("/api/chats").then(setChats).catch((e) => { toast(e.message, { type: "error" }); setChats([]); });
   useEffect(() => { loadChats(); }, []);
@@ -104,8 +110,8 @@ export default function Chats() {
     if (Date.now() - lastTyping.current > 2500) { RT.send({ type: "chat.typing", conversation_id: openId }); lastTyping.current = Date.now(); }
   };
 
-  return (
-    <div className={`chat-layout ${openId ? "open" : ""}`}>
+  const view = (
+    <div className={`chat-layout ${openId ? "open" : ""} ${full ? "full" : ""}`}>
       <div className="chat-list">
         <div className="chat-list-head">Все чаты</div>
         {chats === null ? (
@@ -190,4 +196,26 @@ export default function Chats() {
       </div>
     </div>
   );
+  return full ? createPortal(view, document.body) : view;
+}
+
+/** Видимая часть экрана в CSS-переменных: в Safari её меняют панели браузера и клавиатура */
+function useVisibleViewport(on) {
+  useEffect(() => {
+    if (!on) return;
+    const root = document.documentElement;
+    const vv = window.visualViewport;
+    const upd = () => {
+      root.style.setProperty("--vvh", `${vv ? vv.height : window.innerHeight}px`);
+      root.style.setProperty("--vvt", `${vv ? vv.offsetTop : 0}px`);
+    };
+    upd();
+    vv?.addEventListener("resize", upd); vv?.addEventListener("scroll", upd);
+    window.addEventListener("resize", upd);
+    return () => {
+      vv?.removeEventListener("resize", upd); vv?.removeEventListener("scroll", upd);
+      window.removeEventListener("resize", upd);
+      root.style.removeProperty("--vvh"); root.style.removeProperty("--vvt");
+    };
+  }, [on]);
 }

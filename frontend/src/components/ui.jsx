@@ -1,6 +1,6 @@
 // Базовые элементы интерфейса
 import { AnimatePresence, motion } from "framer-motion";
-import { forwardRef, useEffect, useMemo } from "react";
+import { forwardRef, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { LEVEL_ICONS, TASK_STATUSES } from "../lib/constants";
@@ -234,11 +234,24 @@ export function Modal({ open, onClose, children, width }) {
   );
 }
 
+/** true, пока экран уже заданной ширины (следит за поворотом телефона) */
+export function useMedia(query) {
+  const get = () => typeof window !== "undefined" && window.matchMedia(query).matches;
+  const [ok, setOk] = useState(get);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setOk(mq.matches);
+    on(); mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, [query]);
+  return ok;
+}
+
 /** Узкий экран телефона: окна выезжают снизу */
 const isPhone = () => typeof window !== "undefined" && window.matchMedia("(max-width: 560px)").matches;
 
 /** Пока открыто окно, страница под ним не прокручивается (важно на iPhone) */
-function useLockScroll(locked) {
+export function useLockScroll(locked) {
   useEffect(() => {
     if (!locked) return;
     const prev = document.body.style.overflow;
