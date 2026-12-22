@@ -1,0 +1,9 @@
+.git
+.venv
+.env
+vapid_private.pem
+uploads
+frontend/node_modules
+static/dist
+**/__pycache__
+*.pyc
