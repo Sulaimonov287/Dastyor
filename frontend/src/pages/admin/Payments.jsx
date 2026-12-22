@@ -26,7 +26,7 @@ export default function Payments() {
           const [label, tone] = PAY_STATUSES[p.status] || [p.status, "open"];
           return (
             <motion.tr key={p.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 15) * 0.02 }}>
-              <td className="muted">{p.id}</td><td>{p.task_title}</td><td>{p.payer_name}</td><td>{p.payee_name || "—"}</td>
+              <td className="muted"><span className="m-only">Платёж </span>#{p.id}</td><td>{p.task_title}</td><td>{p.payer_name}</td><td>{p.payee_name || "—"}</td>
               <td><b>{money(p.amount, meta.currency)}</b></td>
               <td><span className="price"><Icon name={p.method === "card" ? "card" : "cash"} size="sm" />{p.method === "card" ? "Карта" : "Наличные"}</span></td>
               <td><StatusPill label={label} tone={tone} /></td>

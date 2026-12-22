@@ -41,7 +41,7 @@ export default function Payouts() {
           {list.length === 0 && <tr><td colSpan={7} className="center muted">Заявок нет</td></tr>}
           {list.map((p, i) => (
             <motion.tr key={p.id} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 15) * 0.02 }}>
-              <td className="muted">{p.id}</td>
+              <td className="muted"><span className="m-only">Заявка </span>#{p.id}</td>
               <td><b>{p.full_name}</b><div className="small muted">{p.phone}</div></td>
               <td><b>{money(p.amount, meta.currency)}</b></td>
               <td>{p.destination}</td>

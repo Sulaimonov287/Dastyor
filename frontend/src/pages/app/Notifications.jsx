@@ -57,7 +57,7 @@ export default function Notifications() {
     <>
       <AnimatePresence mode="wait">
         {push === "off" && (
-          <motion.div key="off" className="card" style={{ display: "flex", gap: 18, alignItems: "center", flexWrap: "wrap", background: "var(--accent-50)", borderColor: "#f6e0b8" }}
+          <motion.div key="off" className="card push-banner" style={{ display: "flex", gap: 18, alignItems: "center", flexWrap: "wrap", background: "var(--accent-50)", borderColor: "#f6e0b8" }}
             initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }}>
             <motion.span animate={{ rotate: [0, -15, 15, -10, 10, 0] }} transition={{ duration: 0.8, repeat: Infinity, repeatDelay: 3 }} style={{ display: "grid" }}>
               <Tile icon="bell" color="amber" size="lg" />

@@ -68,5 +68,5 @@ export function CountUp({ value, duration = 1.4 }) {
     const controls = animate(0, +value, { duration, ease: [0.2, 0.8, 0.2, 1], onUpdate: (v) => setShown(v) });
     return controls.stop;
   }, [inView, value]);
-  return <span ref={ref}>{valid ? Math.round(shown).toLocaleString("ru-RU") : "—"}</span>;
+  return <span ref={ref} className="count-num">{valid ? Math.round(shown).toLocaleString("ru-RU") : "—"}</span>;
 }

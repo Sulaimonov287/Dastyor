@@ -466,8 +466,8 @@ textarea.input { min-height: 110px; resize: vertical; }
 .chat-item:hover { background: var(--bg); }
 .chat-item.active { background: var(--brand-50); border-left-color: var(--brand); }
 .chat-item .txt { min-width: 0; flex: 1; }
-.chat-item .txt b { display: block; font-size: .95rem; }
-.chat-item .txt span { display: block; color: var(--muted); font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-item .txt b { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .95rem; }
+.chat-item .txt > span { display: block; color: var(--muted); font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .av-wrap { position: relative; flex: none; }
 .online-dot { width: 12px; height: 12px; border-radius: 50%; background: #2fbf6c; border: 2px solid #fff; position: absolute; right: 0; bottom: 0; }
 .chat-pane { display: flex; flex-direction: column; min-width: 0; }
@@ -711,10 +711,16 @@ button, a, label, .choice, .chat-item { touch-action: manipulation; }
   .bottom-nav a .lbl { font-size: .66rem; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
   .bottom-nav .nav-dot { top: -4px; }
 
-  /* Чат занимает ровно экран между шапкой и нижним меню; поле ввода всегда видно */
-  .chat-layout { height: calc(100vh - 64px - 16px - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-                 height: calc(100dvh - 64px - 16px - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-                 min-height: 340px; border-radius: 20px; }
+  /* Список чатов — обычной высоты; открытый чат — на весь экран */
+  .chat-layout { height: auto; min-height: 0; border-radius: 20px; }
+  .chat-layout.full { position: fixed; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100dvh); min-height: 0;
+                      z-index: 45; border: 0; border-radius: 0; box-shadow: none; display: flex; flex-direction: column; }
+  .chat-layout.full .chat-pane { flex: 1; min-height: 0; }
+  .chat-layout.full .chat-head { padding-top: calc(10px + env(safe-area-inset-top)); background: var(--surface); }
+  .chat-layout.full .chat-input { padding-bottom: calc(8px + env(safe-area-inset-bottom)); background: var(--surface); }
+  .chat-layout.full .chat-msgs { flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; }
+  /* iPhone не увеличивает страницу при нажатии на поле, если шрифт не меньше 16px */
+  .input, select.input, textarea.input { font-size: max(16px, 1rem); }
   .chat-msgs { padding: 14px 12px; overscroll-behavior: contain; }
   .chat-head { padding: 10px 12px; gap: 10px; }
   .chat-head .who { min-width: 0; }
@@ -846,4 +852,50 @@ html, body { overflow-x: hidden; max-width: 100%; }
 @supports (overflow: clip) { html, body { overflow-x: clip; } }
 @media (max-width: 560px) {
   .demo-box { padding: 16px 14px; border-radius: 20px; margin-bottom: 28px; }
+}
+
+/* Числа и значок «проверен» не наследуют чужие стили подписей (".xxx span") */
+span.count-num { font: inherit !important; color: inherit !important; opacity: 1 !important; display: inline !important; letter-spacing: inherit !important; }
+span.verified { display: inline-grid !important; flex: none; width: 18px !important; height: 18px !important; padding: 0 !important;
+                font-size: 0 !important; color: #fff !important; background: var(--brand) !important; opacity: 1 !important; overflow: visible !important; }
+@media (max-width: 560px) {
+  .push-banner { gap: 12px !important; align-items: flex-start !important; }
+  .push-banner > div { min-width: 100% !important; }
+  .push-banner .tile { width: 48px; height: 48px; }
+}
+
+/* ===== Таблицы на телефоне: каждая строка — отдельная карточка ===== */
+@media (max-width: 700px) {
+  .table-wrap { overflow: visible; background: transparent; border: 0; box-shadow: none; border-radius: 0; margin-inline: 0; }
+  .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; width: 100%; }
+  .table-wrap thead { display: none; }
+  .table-wrap tr { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; margin-bottom: 10px; box-shadow: var(--sh-1); }
+  .table-wrap tbody tr:last-child { margin-bottom: 0; }
+  .table-wrap td { border: 0 !important; padding: 6px 0 !important; font-size: .95rem; }
+  tr.clickable:hover td { background: transparent; }
+  tr.clickable:active { background: #f7faf8; }
+
+  /* С заголовками: «Подпись ........ значение» */
+  .table-wrap table.has-head td[data-label] { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); column-gap: 14px; row-gap: 2px;
+      align-items: center; justify-items: end; text-align: right; overflow-wrap: anywhere; }
+  .table-wrap table.has-head td[data-label]::before { content: attr(data-label); grid-column: 1; grid-row: 1 / span 4; justify-self: start; align-self: center;
+      text-align: left; color: var(--muted); font-size: .8rem; font-weight: 600; }
+  .table-wrap table.has-head td[data-label] > * { grid-column: 2; min-width: 0; max-width: 100%; }
+  /* Первая ячейка — заголовок карточки, без подписи */
+  .table-wrap table.has-head td:first-child { display: block; text-align: left; padding-bottom: 8px !important; border-bottom: 1px solid var(--line-2) !important; margin-bottom: 4px; font-weight: 700; }
+  .table-wrap table.has-head td:first-child::before { display: none; }
+  .table-wrap td[colspan] { text-align: center; }
+
+  /* Без заголовков (кошелёк, карточка пользователя): ячейки в строку с переносом */
+  .table-wrap table:not(.has-head) tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .table-wrap table:not(.has-head) td { width: auto; padding: 2px 0 !important; }
+  .table-wrap table:not(.has-head) td:first-child { width: 100%; font-weight: 600; }
+}
+.m-only { display: none; }
+@media (max-width: 700px) { .m-only { display: inline; } }
+@media (max-width: 700px) {
+  .table-wrap .user-cell { width: 100%; justify-content: flex-start; }
+  .table-wrap .user-cell > div { flex: 1; min-width: 0; text-align: left; }
+  .table-wrap .user-cell .tile { flex: none; }
+  .table-wrap table.has-head td:first-child .small { font-weight: 500; }
 }
