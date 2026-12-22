@@ -1,0 +1,13 @@
+{
+  "name": "Dastyor — помощь рядом",
+  "short_name": "Dastyor",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbf8f3",
+  "theme_color": "#1d7a5a",
+  "lang": "ru",
+  "icons": [
+    { "src": "/static/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
