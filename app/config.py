@@ -30,6 +30,8 @@ class Settings:
     ADMIN_NAME = os.getenv("ADMIN_NAME", "Супер Админ")
 
     PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/")
+    # Другие адреса (например, с опечаткой), которые перенаправляются на PUBLIC_BASE_URL
+    REDIRECT_HOSTS = {h.strip().lower() for h in os.getenv("REDIRECT_HOSTS", "").split(",") if h.strip()}
 
     UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", str(BASE_DIR / "uploads")))
     STATIC_DIR = BASE_DIR / "static"
@@ -45,6 +47,8 @@ class Settings:
     CURRENCY = os.getenv("CURRENCY", "TJS")
 
     REQUIRE_VERIFIED_HELPERS = _bool("REQUIRE_VERIFIED_HELPERS")
+    # Кнопки быстрого входа в тестовые аккаунты на странице «Вход»
+    DEMO_LOGIN = _bool("DEMO_LOGIN") or _bool("SEED_DEMO")
 
     TURN_URL = os.getenv("TURN_URL", "").strip()
     TURN_USERNAME = os.getenv("TURN_USERNAME", "")

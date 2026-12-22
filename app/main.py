@@ -3,7 +3,7 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import settings
@@ -46,6 +46,16 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Dastyor API", version="0.1.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def redirect_alias_hosts(request, call_next):
+    """dastroy.unity.tj и другие запасные адреса -> основной адрес сайта."""
+    host = (request.headers.get("host") or "").split(":")[0].lower()
+    if host in settings.REDIRECT_HOSTS:
+        url = settings.PUBLIC_BASE_URL + request.url.path + (f"?{request.url.query}" if request.url.query else "")
+        return RedirectResponse(url, status_code=301)
+    return await call_next(request)
 
 for r in (auth.router, users.router, tasks.router, reviews.router, chats.router, notifications.router,
           payments.router, complaints.router, admin.router, ws.router):
